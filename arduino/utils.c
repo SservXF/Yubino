@@ -1,34 +1,105 @@
-#include <string.h>
 #include "utils.h"
-#include "uart_buffer.h"
 
-/**
- * @brief Cette fonction va lire dans l'UART le caractère de commande
- * et retourner la trame de requête correspondante.
- * Pour cela, une fois après avoir lu le caractère de commande,
- * il faut continuer de lire dans l'UART les autres champs de la trame
- * en fonction du type de commande.
- * @param command Le caractère de commande lu dans l'UART
- * @return La trame de requête correspondante au caractère de commande
- */
-struct RequestTrame read_trame(void) {
-    struct RequestTrame trame;
-    // ne pas oublier de gérer le sizeof(trame) pour ne pas allouer plus de mémoire que nécessaire
-    memset(&trame, 0, sizeof(trame));
+static uint8_t uart_read_u8(void) {
+    uint8_t byte = 0;
+    uart_buffer_read_byte(&byte);
+    return byte;
+}
 
-    switch (command) {
+static void uart_read_exact(void* dst, size_t len) {
+    if (len == 0) {
+        return;
     }
+    uart_buffer_read((uint8_t*)dst, (uint16_t)len);
+}
 
-    return trame;
+static void uart_write_u8(uint8_t value) {
+    uart_buffer_write_byte(value);
+}
+
+static void uart_write_exact(const void* src, size_t len) {
+    if (len == 0) {
+        return;
+    }
+    uart_buffer_write((const uint8_t*)src, (uint16_t)len);
 }
 
 /**
- * @brief Cette fonction va envoyer dans l'UART la trame de requête
- * passée en paramètre.
- * Pour cela, il faut écrire dans l'UART le caractère de commande
- * suivi des autres champs de la trame en fonction du type de commande.
- * @param request La trame de requête à envoyer dans l'UART
+ * @brief Lit la commande sur l'UART et reconstruit la trame minimale associée.
  */
-void send_trame(struct ResponseTrame response) {
+struct RequestTrame* read_trame(void) {
+    uint8_t kind_byte = uart_read_u8();
+    switch (kind_byte) {
+    case COMMAND_MAKE_CREDENTIAL: {
+        struct RequestTrameMakeCredential* req = malloc(sizeof(*req));
+        if (!req) return NULL;
+        req->base.kind = COMMAND_MAKE_CREDENTIAL;
+        uart_read_exact(req->payload.SHA1, APP_ID_SIZE);
+        return &req->base;
+    }
+    case COMMAND_GET_ASSERTION: {
+        struct RequestTrameGetAssertion* req = malloc(sizeof(*req));
+        if (!req) return NULL;
+        req->base.kind = COMMAND_GET_ASSERTION;
+        uart_read_exact(req->payload.SHA1, APP_ID_SIZE);
+        uart_read_exact(req->payload.clientDataHash, APP_ID_SIZE);
+        return &req->base;
+    }
+    case COMMAND_LIST_CREDENTIALS: {
+        struct RequestTrameListCredentials* req = malloc(sizeof(*req));
+        if (!req) return NULL;
+        req->base.kind = COMMAND_LIST_CREDENTIALS;
+        return &req->base;
+    }
+    case COMMAND_RESET: {
+        struct RequestTrameReset* req = malloc(sizeof(*req));
+        if (!req) return NULL;
+        req->base.kind = COMMAND_RESET;
+        return &req->base;
+    }
+    default:
+        return NULL;
+    }
+}
 
+void free_trame(struct RequestTrame* trame) {
+    free(trame);
+}
+
+void send_trame(const struct ResponseTrame* response) {
+    if (!response) return;
+
+    uart_write_u8((uint8_t)response->status);
+    if (response->status != STATUS_OK) {
+        return;
+    }
+
+    switch (response->kind) {
+    case COMMAND_MAKE_CREDENTIAL: {
+        const struct ResponseTrameMakeCredential* resp = (const struct ResponseTrameMakeCredential*)response;
+        uart_write_exact(resp->payload.credentialID, CREDENTIAL_ID_SIZE);
+        uart_write_exact(resp->payload.publicKey, PUBLIC_KEY_SIZE);
+        break;
+    }
+    case COMMAND_GET_ASSERTION: {
+        const struct ResponseTrameGetAssertion* resp = (const struct ResponseTrameGetAssertion*)response;
+        uart_write_exact(resp->payload.credentialID, CREDENTIAL_ID_SIZE);
+        uart_write_exact(resp->payload.signature, SIGNATURE_SIZE);
+        break;
+    }
+    case COMMAND_LIST_CREDENTIALS: {
+        const struct ResponseTrameListCredentials* resp = (const struct ResponseTrameListCredentials*)response;
+        uint8_t count = resp->payload.credentials ? resp->payload.numCredentials : 0;
+        uart_write_u8(count);
+        if (!resp->payload.credentials) break;
+        for (uint8_t i = 0; i < count; ++i) {
+            uart_write_exact(resp->payload.credentials[i].credentialID, CREDENTIAL_ID_SIZE);
+            uart_write_exact(resp->payload.credentials[i].SHA1, APP_ID_SIZE);
+        }
+        break;
+    }
+    case COMMAND_RESET:
+    default:
+        break;
+    }
 }

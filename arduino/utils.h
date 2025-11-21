@@ -3,11 +3,21 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <stdbool.h>
+#include <string.h>
+#include <stdlib.h>
+#include "uart_buffer.h"
 
 #define CREDENTIAL_ID_SIZE 16
 #define PUBLIC_KEY_SIZE 40
 #define APP_ID_SIZE 20
 #define SIGNATURE_SIZE 40
+
+/*
+
+    LES ENUMS
+
+*/
 
 enum CommandKind {
     COMMAND_LIST_CREDENTIALS = 0,
@@ -26,9 +36,14 @@ enum ResponseStatus {
     STATUS_ERR_APPROVAL = 6
 };
 
+/*
+
+    LES STRUCTURES DE REQUÊTE
+
+*/
+
 struct MakeCredentialRequest {
     char SHA1[APP_ID_SIZE];
-    // kind = COMMAND_MAKE_CREDENTIAL
 };
 
 struct MakeCredentialResponse {
@@ -39,18 +54,15 @@ struct MakeCredentialResponse {
 struct AssertionRequest {
     char SHA1[APP_ID_SIZE];
     char clientDataHash[APP_ID_SIZE];
-    // kind = COMMAND_GET_ASSERTION
 };
 
 struct AssertionResponse {
     char credentialID[CREDENTIAL_ID_SIZE];
     char signature[SIGNATURE_SIZE];
-    // 1 = ERROR, 0 = OK
 };
 
 struct ListCredentialsRequest {
     // No additional data
-    // kind = COMMAND_LIST_CREDENTIALS
 };
 
 struct CredentialEntry {
@@ -60,40 +72,75 @@ struct CredentialEntry {
 struct ListCredentialsResponse {
     uint8_t numCredentials;
     struct CredentialEntry* credentials;
-    // kind = COMMAND_LIST_CREDENTIALS
 };
 
 struct ResetRequest {
     // No additional data
-    // kind = COMMAND_RESET
 };
 
 struct ResetResponse {
     // No additional data
-    // 1 = ERROR, 0 = OK
 };
 
+/* 
+
+    LES TRAMES
+
+*/
+
 struct RequestTrame {
-    enum CommandKind kind;  // Pour indiquer le type de commande et donc quelle structure utiliser
-    union {
-        struct MakeCredentialRequest makeCredential;
-        struct AssertionRequest getAssertion;
-        struct ListCredentialsRequest listCredentials;
-        struct ResetRequest reset;
-    } data;
+    enum CommandKind kind;
+};
+
+struct RequestTrameMakeCredential {
+    struct RequestTrame base;
+    struct MakeCredentialRequest payload;
+};
+
+struct RequestTrameGetAssertion {
+    struct RequestTrame base;
+    struct AssertionRequest payload;
+};
+
+struct RequestTrameListCredentials {
+    struct RequestTrame base;
+};
+
+struct RequestTrameReset {
+    struct RequestTrame base;
 };
 
 struct ResponseTrame {
-    enum CommandKind kind;          // Pour indiquer le type de commande et donc quelle structure utiliser
-    enum ResponseStatus status;     // Pour indiquer le statut de la réponse
-    union {
-        struct MakeCredentialResponse makeCredential;
-        struct AssertionResponse getAssertion;
-        struct ListCredentialsResponse listCredentials;
-        struct ResetResponse reset;
-    } data;
+    enum CommandKind kind;
+    enum ResponseStatus status;
 };
 
-struct RequestTrame read_trame(void);
-void send_trame(struct ResponseTrame response);
+struct ResponseTrameMakeCredential {
+    struct ResponseTrame base;
+    struct MakeCredentialResponse payload;
+};
+
+struct ResponseTrameGetAssertion {
+    struct ResponseTrame base;
+    struct AssertionResponse payload;
+};
+
+struct ResponseTrameListCredentials {
+    struct ResponseTrame base;
+    struct ListCredentialsResponse payload;
+};
+
+struct ResponseTrameReset {
+    struct ResponseTrame base;
+};
+
+/*
+
+    LES FONCTIONS
+
+*/
+
+struct RequestTrame* read_trame(void);
+void free_trame(struct RequestTrame* trame);
+void send_trame(const struct ResponseTrame* response);
 #endif

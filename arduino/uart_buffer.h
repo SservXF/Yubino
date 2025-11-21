@@ -2,6 +2,16 @@
 #define UART_BUFFER_H
 
 #include <stdint.h>
+#include <avr/io.h>
+#include <avr/interrupt.h>
+#include <stdint.h>
+
+#ifndef F_CPU
+#define F_CPU 16000000UL
+#endif
+
+#define BAUD 115200
+#define MY_UBRR ((F_CPU / (8UL * BAUD)) - 1)
 
 void uart_buffer_init(void);
 uint8_t uart_buffer_available(void);

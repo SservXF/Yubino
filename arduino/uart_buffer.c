@@ -1,13 +1,3 @@
-#ifndef F_CPU
-#define F_CPU 16000000UL
-#endif
-
-#define BAUD 115200
-#define MY_UBRR (F_CPU/16/BAUD-1)
-
-#include <avr/io.h>
-#include <avr/interrupt.h>
-#include <stdint.h>
 #include "uart_buffer.h"
 
 struct ring_buffer {
@@ -57,7 +47,7 @@ static struct ring_buffer rx_rb;
 void uart_buffer_init(void) {
     ring_buffer_init(&rx_rb, rx_buf_array, RX_BUF_SIZE);
 
-    UCSR0A = 0;
+    UCSR0A = (1 << U2X0);
     UBRR0H = (uint8_t)((MY_UBRR >> 8) & 0x0F);
     UBRR0L = (uint8_t)(MY_UBRR & 0xFF);
     UCSR0C = (1 << UCSZ01) | (1 << UCSZ00);

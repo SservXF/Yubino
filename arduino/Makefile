@@ -6,7 +6,8 @@ WARNINGS := -Wall -Wextra -pedantic -Wshadow -Wpointer-arith -Wcast-align \
 CFLAGS := -Os -DF_CPU=16000000UL -mmcu=atmega328p $(WARNINGS)
 
 # Fichier source C à compiler (modifiable à la commande)
-SRC ?= main.c
+SRC := $(wildcard *.c)
+OBJS := $(SRC:.c=.o)
 TARGET ?= program
 
 all: $(TARGET).hex
@@ -17,10 +18,13 @@ upload: $(TARGET).hex
 $(TARGET).hex: $(TARGET).elf
 	avr-objcopy -O ihex $^ $@
 
-$(TARGET).elf: $(SRC)
-	avr-gcc $(CFLAGS) -o $@ $<
+$(TARGET).elf: $(OBJS)
+	avr-gcc $(CFLAGS) -o $@ $^
+
+%.o: %.c
+	avr-gcc $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f *.elf *.hex
+	rm -f *.elf *.hex *.o
 
 .PHONY: all upload clean
