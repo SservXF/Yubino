@@ -1,0 +1,9 @@
+.env
+build
+yubino.egg-info
+dist
+**/*.pyc
+.vscode/
+
+**/*.elf
+**/*.hex
