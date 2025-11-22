@@ -48,6 +48,16 @@ struct ResponseTrameMakeCredential* generate_credential(const struct RequestTram
         return NULL;
     }
 
+    struct CredentialRecord record;
+    memcpy(record.appIdHash, request->payload.SHA1, APP_ID_SIZE);
+    memcpy(record.credentialId, response->payload.credentialID, CREDENTIAL_ID_SIZE);
+    memcpy(record.privateKey, keyPair.privateKey, PUBLIC_KEY_SIZE);
+
+    if (!credential_store_save(&record)) {
+        free(response);
+        return NULL;
+    }
+
     memcpy(response->payload.publicKey, keyPair.publicKey, PUBLIC_KEY_SIZE);
     return response;
 }

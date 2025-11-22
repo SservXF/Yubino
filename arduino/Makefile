@@ -16,7 +16,7 @@ upload: $(TARGET).hex
 	avrdude -v -patmega328p -carduino -PCOM5 -b115200 -D -Uflash:w:$^
 
 $(TARGET).hex: $(TARGET).elf
-	avr-objcopy -O ihex $^ $@
+	avr-objcopy -O ihex -R .eeprom $^ $@
 
 $(TARGET).elf: $(OBJS)
 	avr-gcc $(CFLAGS) -o $@ $^

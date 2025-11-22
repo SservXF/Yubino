@@ -8,6 +8,7 @@
 int main(void) {
     uart_buffer_init();
     init_uECC_rng_function();
+    credential_store_init();
     sei();
 
     for (;;) {

@@ -7,6 +7,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "utils.h"
+#include "credentialStore.h"
 
 /**
  * @brief Génère une assertion basée sur la requête fournie.

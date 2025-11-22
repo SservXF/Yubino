@@ -9,10 +9,12 @@ struct ResponseTrameGetAssertion* generate_assertion(const struct RequestTrameGe
     response->base.kind = COMMAND_GET_ASSERTION;
     response->base.status = STATUS_OK;
 
-    // Génération fictive de l'ID de crédential et de la signature
-    for (size_t i = 0; i < CREDENTIAL_ID_SIZE; i++) {
-        response->payload.credentialID[i] = (char)(rand() % 256);
+    struct CredentialRecord record;
+    if (!credential_store_find_by_appid(request->payload.SHA1, &record)) {
+        return NULL;
     }
+    memcpy(response->payload.credentialID, record.credentialId, CREDENTIAL_ID_SIZE);
+
     for (size_t i = 0; i < SIGNATURE_SIZE; i++) {
         response->payload.signature[i] = (char)(rand() % 256);
     }

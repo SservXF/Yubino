@@ -9,6 +9,7 @@
 #include "uECC/RNG.h"
 #include "uECC/uECC.h"
 #include "utils.h"
+#include "credentialStore.h"
 
 struct PublicPrivateKeyPair {
     char publicKey[PUBLIC_KEY_SIZE];
