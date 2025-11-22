@@ -1,0 +1,53 @@
+#include "credentialGenerator.h"
+
+struct PublicPrivateKeyPair generate_key_pair(void) {
+    struct PublicPrivateKeyPair pair;
+    const struct uECC_Curve_t* curve = uECC_secp160r1();
+
+    if (!uECC_make_key((uint8_t*)pair.publicKey,
+                       (uint8_t*)pair.privateKey,
+                       curve)) {
+        memset(&pair, 0, sizeof(pair)); // signal failure
+    }
+    return pair;
+}
+
+bool generate_credential_id(char credentialID[CREDENTIAL_ID_SIZE]) {
+    if (!credentialID) {
+        return false;
+    }
+    if (!rng_get_bytes((uint8_t*)credentialID, CREDENTIAL_ID_SIZE)) {
+        return false;
+    }
+
+    bool all_zero = true;
+    for (uint8_t i = 0; i < CREDENTIAL_ID_SIZE; ++i) {
+        if (credentialID[i] != 0) {
+            all_zero = false;
+            break;
+        }
+    }
+    if (all_zero) {
+        credentialID[0] = 0x01;
+    }
+    return true;
+}
+
+struct ResponseTrameMakeCredential* generate_credential(const struct RequestTrameMakeCredential* request) {
+    struct ResponseTrameMakeCredential* response = malloc(sizeof(*response));
+    if (!response) {
+        return NULL;
+    }
+
+    response->base.kind = COMMAND_MAKE_CREDENTIAL;
+    response->base.status = STATUS_OK;
+
+    struct PublicPrivateKeyPair keyPair = generate_key_pair();
+    if (!generate_credential_id(response->payload.credentialID)) {
+        free(response);
+        return NULL;
+    }
+
+    memcpy(response->payload.publicKey, keyPair.publicKey, PUBLIC_KEY_SIZE);
+    return response;
+}

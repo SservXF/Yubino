@@ -13,6 +13,8 @@
 #define APP_ID_SIZE 20
 #define SIGNATURE_SIZE 40
 
+#define AUTO_CONFIRMATION 1
+
 /*
 
     LES ENUMS
