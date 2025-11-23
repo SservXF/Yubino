@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include "utils.h"
 #include "credentialStore.h"
+#include "uECC/uECC.h"
 
 /**
  * @brief Génère une assertion basée sur la requête fournie.

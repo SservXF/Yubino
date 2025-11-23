@@ -8,6 +8,7 @@
 int main(void) {
     uart_buffer_init();
     init_uECC_rng_function();
+    credential_store_reset();   // TODO : à retirer parce qu'il faut pas tout effacer à chaque redémarrage
     credential_store_init();
     sei();
 

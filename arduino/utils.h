@@ -9,6 +9,7 @@
 #include "uart_buffer.h"
 
 #define CREDENTIAL_ID_SIZE 16
+#define PRIVATE_KEY_SIZE 21
 #define PUBLIC_KEY_SIZE 40
 #define APP_ID_SIZE 20
 #define SIGNATURE_SIZE 40

@@ -13,7 +13,7 @@
 
 struct PublicPrivateKeyPair {
     char publicKey[PUBLIC_KEY_SIZE];
-    char privateKey[PUBLIC_KEY_SIZE];
+    char privateKey[PRIVATE_KEY_SIZE];
 };
 
 /**

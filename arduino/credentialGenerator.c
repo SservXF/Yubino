@@ -4,10 +4,12 @@ struct PublicPrivateKeyPair generate_key_pair(void) {
     struct PublicPrivateKeyPair pair;
     const struct uECC_Curve_t* curve = uECC_secp160r1();
 
+    memset(&pair, 0, sizeof(pair));
+
     if (!uECC_make_key((uint8_t*)pair.publicKey,
                        (uint8_t*)pair.privateKey,
                        curve)) {
-        memset(&pair, 0, sizeof(pair)); // signal failure
+        return pair;
     }
     return pair;
 }
@@ -51,7 +53,7 @@ struct ResponseTrameMakeCredential* generate_credential(const struct RequestTram
     struct CredentialRecord record;
     memcpy(record.appIdHash, request->payload.SHA1, APP_ID_SIZE);
     memcpy(record.credentialId, response->payload.credentialID, CREDENTIAL_ID_SIZE);
-    memcpy(record.privateKey, keyPair.privateKey, PUBLIC_KEY_SIZE);
+    memcpy(record.privateKey, keyPair.privateKey, PRIVATE_KEY_SIZE);
 
     if (!credential_store_save(&record)) {
         free(response);
