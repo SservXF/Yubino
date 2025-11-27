@@ -16,6 +16,8 @@
 
 #define AUTO_CONFIRMATION 1
 
+#define MAX_CREDENTIAL_RECORDS 8
+
 /*
 
     LES ENUMS
@@ -70,11 +72,11 @@ struct ListCredentialsRequest {
 
 struct CredentialEntry {
     char credentialID[CREDENTIAL_ID_SIZE];
-    char SHA1[APP_ID_SIZE];
+    char appIdHash[APP_ID_SIZE];
 };
 struct ListCredentialsResponse {
-    uint8_t numCredentials;
-    struct CredentialEntry* credentials;
+    uint8_t count;
+    struct CredentialEntry entries[MAX_CREDENTIAL_RECORDS];
 };
 
 struct ResetRequest {
@@ -146,4 +148,5 @@ struct ResponseTrameReset {
 struct RequestTrame* read_trame(void);
 void free_trame(struct RequestTrame* trame);
 void send_trame(const struct ResponseTrame* response);
+bool send_error_response(enum ResponseStatus status);
 #endif

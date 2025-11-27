@@ -35,7 +35,12 @@ bool generate_credential_id(char credentialID[CREDENTIAL_ID_SIZE]) {
     return true;
 }
 
+
 struct ResponseTrameMakeCredential* generate_credential(const struct RequestTrameMakeCredential* request) {
+    // TODO : au lieu de malloc tout de suite, vérifier déjà si la crypto et le stockage vont bien marcher
+    // comme ça si ça marche pas, au lieu de renvoyer des structure complètement alloué (on gaspille de la mémoire),
+    // mais juste avec le kind et status rempli, on renverra plutot une structure ResponseTrame, qui va seulement allouer le kind et status
+    // (ou voir meme retirer le kind aussi de la structure ResponseTrame, puisqu'en cas d'erreur on s'en fiche du kind)
     struct ResponseTrameMakeCredential* response = malloc(sizeof(*response));
     if (!response) {
         return NULL;
@@ -46,8 +51,8 @@ struct ResponseTrameMakeCredential* generate_credential(const struct RequestTram
 
     struct PublicPrivateKeyPair keyPair = generate_key_pair();
     if (!generate_credential_id(response->payload.credentialID)) {
-        free(response);
-        return NULL;
+        response->base.status = STATUS_ERR_CRYPTO_FAILED;
+        return response;
     }
 
     struct CredentialRecord record;
@@ -56,8 +61,8 @@ struct ResponseTrameMakeCredential* generate_credential(const struct RequestTram
     memcpy(record.privateKey, keyPair.privateKey, PRIVATE_KEY_SIZE);
 
     if (!credential_store_save(&record)) {
-        free(response);
-        return NULL;
+        response->base.status = STATUS_ERR_STORAGE_FULL;
+        return response;
     }
 
     memcpy(response->payload.publicKey, keyPair.publicKey, PUBLIC_KEY_SIZE);

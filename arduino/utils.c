@@ -89,17 +89,31 @@ void send_trame(const struct ResponseTrame* response) {
     }
     case COMMAND_LIST_CREDENTIALS: {
         const struct ResponseTrameListCredentials* resp = (const struct ResponseTrameListCredentials*)response;
-        uint8_t count = resp->payload.credentials ? resp->payload.numCredentials : 0;
+        uint8_t count = resp->payload.entries ? resp->payload.count : 0;
         uart_write_u8(count);
-        if (!resp->payload.credentials) break;
+        if (!resp->payload.entries) break;
         for (uint8_t i = 0; i < count; ++i) {
-            uart_write_exact(resp->payload.credentials[i].credentialID, CREDENTIAL_ID_SIZE);
-            uart_write_exact(resp->payload.credentials[i].SHA1, APP_ID_SIZE);
+            uart_write_exact(resp->payload.entries[i].credentialID, CREDENTIAL_ID_SIZE);
+            uart_write_exact(resp->payload.entries[i].appIdHash, APP_ID_SIZE);
         }
         break;
     }
     case COMMAND_RESET:
+        // Il faut juste envoyer le status OK, pas de payload supplémentaire
+        break;
     default:
         break;
     }
+}
+
+bool send_error_response(enum ResponseStatus status) {
+    if (status == STATUS_OK) {
+        return false;
+    }
+    struct ResponseTrame response = {
+        .kind = 0xFF,   // On s'en fiche du kind ici, il faut surtout préciser le status de l'erreur
+        .status = status
+    };
+    send_trame(&response);
+    return true;
 }

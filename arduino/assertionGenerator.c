@@ -6,12 +6,14 @@ struct ResponseTrameGetAssertion* generate_assertion(const struct RequestTrameGe
         return NULL;
     }
 
+    response->base.kind = COMMAND_GET_ASSERTION;
+
     struct CredentialRecord record;
     if (!credential_store_find_by_appid(request->payload.SHA1, &record)) {
-        return NULL;
+        response->base.status = STATUS_ERR_NOT_FOUND;
+        return response;
     }
 
-    response->base.kind = COMMAND_GET_ASSERTION;
     response->base.status = STATUS_OK;
     memcpy(response->payload.credentialID, record.credentialId, CREDENTIAL_ID_SIZE);
 
@@ -22,8 +24,8 @@ struct ResponseTrameGetAssertion* generate_assertion(const struct RequestTrameGe
                    APP_ID_SIZE,
                    (uint8_t*)response->payload.signature,
                    curve)) {
-        free(response);
-        return NULL;
+        response->base.status = STATUS_ERR_CRYPTO_FAILED;
+        return response;
     }
 
     return response;

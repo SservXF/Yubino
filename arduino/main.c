@@ -3,22 +3,23 @@
 #include "utils.h"
 #include "credentialGenerator.h"
 #include "assertionGenerator.h"
+#include "listCredentialsGenerator.h"
 #include "uECC/RNG.h"
 
 int main(void) {
     uart_buffer_init();
     init_uECC_rng_function();
-    credential_store_reset();   // TODO : à retirer parce qu'il faut pas tout effacer à chaque redémarrage
+    // credential_store_reset();   // TODO : à retirer parce qu'il faut pas tout effacer à chaque redémarrage
     credential_store_init();
     sei();
 
     for (;;) {
         struct RequestTrame* request = read_trame();
         if (!request) {
+            send_error_response(STATUS_ERR_COMMAND_UNKNOWN);
             continue;
         }
-
-        if(request->kind == COMMAND_MAKE_CREDENTIAL) {
+        else if(request->kind == COMMAND_MAKE_CREDENTIAL) {
             struct RequestTrameMakeCredential* make_cred_req = (struct RequestTrameMakeCredential*)request;
             struct ResponseTrameMakeCredential* response = generate_credential(make_cred_req);
             if (response) {
@@ -26,7 +27,7 @@ int main(void) {
                 free(response);
             }
             else {
-                uart_buffer_write_byte('1');
+                send_error_response(STATUS_ERR_STORAGE_FULL);   // à voir quel code d'erreur renvoyer ici
             }
         }
         else if(request->kind == COMMAND_GET_ASSERTION) {
@@ -37,11 +38,28 @@ int main(void) {
                 free(response);
             }
             else {
-                uart_buffer_write_byte('1');
+                send_error_response(STATUS_ERR_STORAGE_FULL);   // à voir quel code d'erreur renvoyer ici
             }
         }
+        else if(request->kind == COMMAND_LIST_CREDENTIALS) {
+            struct ResponseTrameListCredentials* response = generate_list_credentials();
+            if (response) {
+                send_trame((struct ResponseTrame*)response);
+                free(response);
+            }
+            else {
+                send_error_response(STATUS_ERR_STORAGE_FULL);   // à voir quel code d'erreur renvoyer ici
+            }
+        }
+        else if(request->kind == COMMAND_RESET) {
+            credential_store_reset();
+            struct ResponseTrameReset response;
+            response.base.kind = COMMAND_RESET;
+            response.base.status = STATUS_OK;
+            send_trame((struct ResponseTrame*)&response);
+        }
         else {
-            uart_buffer_write_byte('1');
+            send_error_response(STATUS_ERR_COMMAND_UNKNOWN);
         }
         free(request);
     }
