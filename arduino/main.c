@@ -4,10 +4,12 @@
 #include "credentialGenerator.h"
 #include "assertionGenerator.h"
 #include "listCredentialsGenerator.h"
+#include "userConsent.h"
 #include "uECC/RNG.h"
 
 int main(void) {
     uart_buffer_init();
+    user_consent_init();
     init_uECC_rng_function();
     credential_store_init();
     sei();
@@ -19,6 +21,11 @@ int main(void) {
             continue;
         }
         else if(request->kind == COMMAND_MAKE_CREDENTIAL) {
+            if (!user_consent_request()) {
+                send_error_response(STATUS_ERR_APPROVAL);
+                free(request);
+                continue;
+            }
             struct RequestTrameMakeCredential* make_cred_req = (struct RequestTrameMakeCredential*)request;
             struct ResponseTrameMakeCredential* response = generate_credential(make_cred_req);
             if (response) {
@@ -30,6 +37,11 @@ int main(void) {
             }
         }
         else if(request->kind == COMMAND_GET_ASSERTION) {
+            if (!user_consent_request()) {
+                send_error_response(STATUS_ERR_APPROVAL);
+                free(request);
+                continue;
+            }
             struct RequestTrameGetAssertion* get_assert_req = (struct RequestTrameGetAssertion*)request;
             struct ResponseTrameGetAssertion* response = generate_assertion(get_assert_req);
             if (response) {
@@ -51,6 +63,11 @@ int main(void) {
             }
         }
         else if(request->kind == COMMAND_RESET) {
+            if (!user_consent_request()) {
+                send_error_response(STATUS_ERR_APPROVAL);
+                free(request);
+                continue;
+            }
             credential_store_reset();
             struct ResponseTrameReset response;
             response.base.kind = COMMAND_RESET;
