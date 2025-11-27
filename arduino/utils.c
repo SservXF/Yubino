@@ -25,7 +25,11 @@ static void uart_write_exact(const void* src, size_t len) {
 }
 
 /**
- * @brief Lit la commande sur l'UART et reconstruit la trame minimale associée.
+ * @brief Lit une trame de requête depuis l'UART.
+ * 
+ * Cette fonction lit les données reçues via l'UART et les interprète comme une trame de requête.
+ * Elle alloue dynamiquement la mémoire nécessaire pour stocker la trame et ses données associées.
+ * @return Un pointeur vers la trame de requête allouée dynamiquement, ou NULL en cas d'erreur.
  */
 struct RequestTrame* read_trame(void) {
     uint8_t kind_byte = uart_read_u8();
@@ -62,10 +66,24 @@ struct RequestTrame* read_trame(void) {
     }
 }
 
+/**
+ * @brief Libère la mémoire allouée pour une trame de requête.
+ * 
+ * Cette fonction libère la mémoire allouée pour une trame de requête.
+ * @param trame Pointeur vers la trame de requête à libérer.
+ */
 void free_trame(struct RequestTrame* trame) {
     free(trame);
 }
 
+/**
+ * @brief Envoie une trame de réponse via l'UART.
+ * 
+ * Cette fonction envoie une trame de réponse via l'UART.
+ * La logique d'envoi dépendra du type de trame (kind).
+ * 
+ * @param response Pointeur vers la trame de réponse à envoyer.
+ */
 void send_trame(const struct ResponseTrame* response) {
     if (!response) return;
 
@@ -99,13 +117,20 @@ void send_trame(const struct ResponseTrame* response) {
         break;
     }
     case COMMAND_RESET:
-        // Il faut juste envoyer le status OK, pas de payload supplémentaire
+        // Il faut juste envoyer le status, pas de payload supplémentaire
         break;
     default:
         break;
     }
 }
 
+/**
+ * @brief Envoie une trame d'erreur via l'UART.
+ * 
+ * Cette fonction envoie une trame d'erreur via l'UART.
+ * @param status Le statut d'erreur à envoyer.
+ * @return true si une trame d'erreur a été envoyée, false sinon.
+ */
 bool send_error_response(enum ResponseStatus status) {
     if (status == STATUS_OK) {
         return false;

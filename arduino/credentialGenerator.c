@@ -1,5 +1,10 @@
 #include "credentialGenerator.h"
 
+/**
+ * @brief Génère une paire de clés publique/privée en utilisant l'algorithme ECDSA secp160r1.
+ * 
+ * @return struct PublicPrivateKeyPair La paire de clés générée.
+ */
 struct PublicPrivateKeyPair generate_key_pair(void) {
     struct PublicPrivateKeyPair pair;
     const struct uECC_Curve_t* curve = uECC_secp160r1();
@@ -35,7 +40,16 @@ bool generate_credential_id(char credentialID[CREDENTIAL_ID_SIZE]) {
     return true;
 }
 
-
+/**
+ * @brief Génère une crédential basée sur la requête fournie.
+ * 
+ * L'authenticator reçoit une RequestTrameMakeCredential stockant le SHA1(APP_ID), il doit :
+ * - Attendre l'approbation de l'utilisateur (sauf si AUTO_CONFIRMATION est défini) qui doit appuyer sur un bouton physique.
+ * - Générer une nouvelle paire de clés publique/privée (ECDSA secp160r1)
+ * - Générer un credentialID unique.
+ * - Stocker le tuple (SHA1(APP_ID), credentialID, clé privée) dans son stockage persistant.
+ * - Construire une ResponseTrameMakeCredential contenant le credentialID et la clé publique.
+ */
 struct ResponseTrameMakeCredential* generate_credential(const struct RequestTrameMakeCredential* request) {
     // TODO : au lieu de malloc tout de suite, vérifier déjà si la crypto et le stockage vont bien marcher
     // comme ça si ça marche pas, au lieu de renvoyer des structure complètement alloué (on gaspille de la mémoire),
