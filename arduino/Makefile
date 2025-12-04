@@ -21,6 +21,6 @@ $(TARGET).elf: $(OBJS)
 	avr-gcc $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f *.elf *.hex *.o
+	rm -f *.elf *.hex **/*.o
 
 .PHONY: all upload clean
