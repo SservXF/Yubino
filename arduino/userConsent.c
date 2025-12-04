@@ -28,10 +28,10 @@ static volatile bool consent_granted = false;
  * @brief Interruption de débordement du Timer0.
  * 
  * Cette ISR gère deux tâches :
- * 1. Met à jour le PWM de la LED pour créer un effet de dégradé (chaque pas dure ~33ms)
+ * 1. Met à jour le PWM de la LED pour créer un effet de dégradé (chaque pas dure environ 33ms)
  * 2. Vérifie l'état du bouton et le timeout pour déterminer si le consentement est accordé ou refusé
  * 
- * Chaque pas de rampe dure : STEP_HOLD (33) * overflow (~1ms) = ~33.8ms
+ * Chaque pas de rampe dure : 33 * overflow (environ 1ms) = environ 33.8ms
  * Durée totale d'un cycle : 30 valeurs * 33.8ms = environ 1 seconde
  */
 ISR(TIMER0_OVF_vect) {
