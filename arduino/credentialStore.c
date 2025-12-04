@@ -7,7 +7,6 @@ static uint8_t EEMEM g_record_count = 0;
  * @brief Réinitialise le stockage des crédentials en effaçant tous les enregistrements.
  */
 void credential_store_reset(void) {
-    uint8_t zero = 0;
     eeprom_write_byte(&g_record_count, 0);
     struct CredentialRecord empty = {0};
     for (uint8_t i = 0; i < MAX_CREDENTIAL_RECORDS; ++i) {

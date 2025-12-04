@@ -67,7 +67,7 @@ struct AssertionResponse {
 };
 
 struct ListCredentialsRequest {
-    // No additional data
+    // Pas de données aditionnelles
 };
 
 struct CredentialEntry {
@@ -80,11 +80,11 @@ struct ListCredentialsResponse {
 };
 
 struct ResetRequest {
-    // No additional data
+    // Pas de données aditionnelles
 };
 
 struct ResetResponse {
-    // No additional data
+    // Pas de données aditionnelles
 };
 
 /* 

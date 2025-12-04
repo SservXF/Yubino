@@ -8,6 +8,9 @@
 
 #include "uECC.h"
 
+/**
+ * @brief Remplit le tampon spécifié avec des octets aléatoires.
+ */
 bool rng_get_bytes(uint8_t* buffer, size_t length);
 
 /**

@@ -6,14 +6,14 @@ static bool entropy_ready = false;
  * Initialise l’ADC et le timer pour disposer de sources d’entropie matérielle.
  */
 static void entropy_sources_init(void) {
-    PRR &= ~(1 << PRADC);                   // ensure ADC clocked
-    ADMUX = (1 << REFS0) | (1 << ADLAR);    // AVcc ref, left-adjust, ADC0 floating
-    ADCSRA = (1 << ADEN) |                  // enable ADC
-             (1 << ADPS2) | (1 << ADPS1) | (1 << ADPS0); // prescaler 128
+    PRR &= ~(1 << PRADC);
+    ADMUX = (1 << REFS0) | (1 << ADLAR);
+    ADCSRA = (1 << ADEN) |
+             (1 << ADPS2) | (1 << ADPS1) | (1 << ADPS0);
     ADCSRB = 0;
 
     TCCR0A = 0;
-    TCCR0B = (1 << CS01);                   // Timer0 running at F_CPU/8
+    TCCR0B = (1 << CS01);
 }
 
 static void ensure_entropy_ready(void) {
@@ -30,7 +30,7 @@ static void ensure_entropy_ready(void) {
 static uint8_t adc_noise_sample(void) {
     ADCSRA |= (1 << ADSC);
     while (ADCSRA & (1 << ADSC)) {
-        // wait
+        // attente active de la fin de conversion
     }
     uint8_t low = ADCL;
     uint8_t high = ADCH;
@@ -61,6 +61,9 @@ static int avr_uECC_rng(uint8_t* dest, unsigned size) {
     return 1;
 }
 
+/**
+ * @brief Remplit le tampon spécifié avec des octets aléatoires.
+ */
 bool rng_get_bytes(uint8_t* buffer, size_t length) {
     if (!buffer || length == 0) {
         return false;
