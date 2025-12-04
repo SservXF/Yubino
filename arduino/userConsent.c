@@ -130,6 +130,7 @@ bool user_consent_request(void) {
 
     // Attente du relâchement du bouton pour éviter les rebonds
     // et empêcher qu'un appui long soit interprété comme plusieurs appuis rapides
+    // On fait une attente active
     if (consent_granted) {
         while (!(PIND & (1 << CONSENT_BTN_PIN))) {
             _delay_ms(10);

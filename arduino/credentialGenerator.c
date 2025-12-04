@@ -51,10 +51,6 @@ bool generate_credential_id(char credentialID[CREDENTIAL_ID_SIZE]) {
  * - Construire une ResponseTrameMakeCredential contenant le credentialID et la clé publique.
  */
 struct ResponseTrameMakeCredential* generate_credential(const struct RequestTrameMakeCredential* request) {
-    // TODO : au lieu de malloc tout de suite, vérifier déjà si la crypto et le stockage vont bien marcher
-    // comme ça si ça marche pas, au lieu de renvoyer des structure complètement alloué (on gaspille de la mémoire),
-    // mais juste avec le kind et status rempli, on renverra plutot une structure ResponseTrame, qui va seulement allouer le kind et status
-    // (ou voir meme retirer le kind aussi de la structure ResponseTrame, puisqu'en cas d'erreur on s'en fiche du kind)
     struct ResponseTrameMakeCredential* response = malloc(sizeof(*response));
     if (!response) {
         return NULL;

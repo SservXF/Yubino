@@ -12,8 +12,10 @@ int main(void) {
     user_consent_init();
     init_uECC_rng_function();
     credential_store_init();
+    /* Pour activer les interruptions */
     sei();
 
+    /* Boucle principale */
     for (;;) {
         struct RequestTrame* request = read_trame();
         if (!request) {
@@ -33,7 +35,8 @@ int main(void) {
                 free(response);
             }
             else {
-                send_error_response(STATUS_ERR_STORAGE_FULL);   // à voir quel code d'erreur renvoyer ici
+                /* Si on arrive ici c'est qu'il y a eu une erreur dans le malloc de generate_credential() */
+                send_error_response(STATUS_ERR_STORAGE_FULL);
             }
         }
         else if(request->kind == COMMAND_GET_ASSERTION) {
@@ -49,7 +52,8 @@ int main(void) {
                 free(response);
             }
             else {
-                send_error_response(STATUS_ERR_STORAGE_FULL);   // à voir quel code d'erreur renvoyer ici
+                /* Si on arrive ici c'est qu'il y a eu une erreur dans le malloc de generate_assertion() */
+                send_error_response(STATUS_ERR_STORAGE_FULL);   
             }
         }
         else if(request->kind == COMMAND_LIST_CREDENTIALS) {
@@ -59,7 +63,8 @@ int main(void) {
                 free(response);
             }
             else {
-                send_error_response(STATUS_ERR_STORAGE_FULL);   // à voir quel code d'erreur renvoyer ici
+                /* Si on arrive ici c'est qu'il y a eu une erreur dans le malloc de generate_list_credentials() */
+                send_error_response(STATUS_ERR_STORAGE_FULL);
             }
         }
         else if(request->kind == COMMAND_RESET) {
